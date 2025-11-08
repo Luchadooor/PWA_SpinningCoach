@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#FF6B35">
+    <meta name="description" content="PWA for indoor cycling workouts with music sync and interval training">
+    <title>Spinning Coach - Indoor Cycling Workouts</title>
+    <link rel="manifest" href="data:application/manifest+json;base64,ewogICJuYW1lIjogIlNwaW5uaW5nIENvYWNoIiwKICAic2hvcnRfbmFtZSI6ICJTcGlubmluZyIsCiAgImRlc2NyaXB0aW9uIjogIklBbiBjeWNsaW5nIHdvcmtvdXQgd2l0aCBtdXNpYyBzeW5jIGFuZCBpbnRlcnZhbCB0cmFpbmluZyIsCiAgInN0YXJ0X3VybCI6ICIuLyIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgInRoZW1lX2NvbG9yIjogIiNGRjZCMzUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiMxMTExMTEiLAogICJvcmllbnRhdGlvbiI6ICJwb3J0cmFpdCIsCiAgImljb25zIjogW3sKICAgICJzcmMiOiAiZGF0YTppbWFnZS9zdmcreG1sO2Jhc2U2NCxQSE4yWlhOMVozUmxjaTFpY201bmFXTmZibUZ0WlhNdVkyOXQiLAogICAgInNpemVzIjogIjE5MngxOTIiLAogICAgInR5cGUiOiAiaW1hZ2Uvc3ZnK3htbCIKICB9XQp9">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #ecf0f1;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2em;
+            margin-bottom: 5px;
+            color: #FF6B35;
+        }
+
+        .subtitle {
+            color: #bdc3c7;
+            font-size: 0.9em;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 107, 53, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .section h2 {
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            color: #FF6B35;
+            border-bottom: 2px solid rgba(255, 107, 53, 0.5);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        input[type="number"],
+        input[type="range"],
+        select {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 107, 53, 0.5);
+            border-radius: 6px;
+            color: #ecf0f1;
+            font-size: 1em;
+        }
+
+        input[type="number"]:focus,
+        input[type="range"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #FF6B35;
+            box-shadow: 0 0 10px rgba(255, 107, 53, 0.3);
+        }
+
+        input[type="range"] {
+            padding: 0;
+            height: 6px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-group input {
+            flex: 1;
+        }
+
+        .input-group span {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: rgba(255, 107, 53, 0.1);
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #FF6B35 0%, #FF8C42 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 107, 53, 0.2);
+            color: #FF6B35;
+            border: 1px solid #FF6B35;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(255, 107, 53, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .display {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #FF6B35;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .display h3 {
+            font-size: 0.9em;
+            color: #bdc3c7;
+            margin-bottom: 10px;
+        }
+
+        .timer {
+            font-size: 3.5em;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 10px;
+        }
+
+        .phase-name {
+            font-size: 1.5em;
+            color: #FF6B35;
+            font-weight: 600;
+        }
+
+        .phase-info {
+            font-size: 0.85em;
+            color: #bdc3c7;
+            margin-top: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FF6B35 0%, #FF8C42 100%);
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat {
+            background: rgba(255, 107, 53, 0.1);
+            border: 1px solid rgba(255, 107, 53, 0.3);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #FF6B35;
+        }
+
+        .stat-label {
+            font-size: 0.75em;
+            color: #bdc3c7;
+            margin-top: 5px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 107, 53, 0.2);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            color: #bdc3c7;
+            cursor: pointer;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            color: #FF6B35;
+            border-bottom-color: #FF6B35;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .presets-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .preset-btn {
+            text-align: left;
+            background: rgba(255, 107, 53, 0.1);
+            border: 1px solid rgba(255, 107, 53, 0.3);
+            color: #ecf0f1;
+        }
+
+        .preset-btn:hover {
+            background: rgba(255, 107, 53, 0.2);
+            border-color: #FF6B35;
+        }
+
+        .preset-name {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .preset-desc {
+            font-size: 0.8em;
+            color: #bdc3c7;
+        }
+
+        .settings-note {
+            font-size: 0.85em;
+            color: #bdc3c7;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(255, 107, 53, 0.05);
+            border-left: 2px solid rgba(255, 107, 53, 0.3);
+            border-radius: 4px;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .volume-control input {
+            flex: 1;
+        }
+
+        .volume-value {
+            min-width: 40px;
+            text-align: right;
+            font-weight: 600;
+            color: #FF6B35;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .timer {
+                font-size: 2.5em;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚴 Spinning Coach</h1>
+            <p class="subtitle">Indoor Cycling Workout with Music</p>
+        </header>
+
+        <div id="app">
+            <!-- Configuration View -->
+            <div id="configView">
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('workoutTab')">Workout</button>
+                    <button class="tab" onclick="switchTab('audioTab')">Audio</button>
+                    <button class="tab" onclick="switchTab('presetsTab')">Presets</button>
+                </div>
+
+                <!-- Workout Tab -->
+                <div id="workoutTab" class="tab-content active">
+                    <div class="section">
+                        <h2>Workout Configuration</h2>
+
+                        <div class="form-group">
+                            <label for="warmupDuration">Warm-up Duration (seconds)</label>
+                            <div class="input-group">
+                                <input type="number" id="warmupDuration" min="10" max="600" value="300" step="10">
+                                <span id="warmupDisplay">5:00</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="highIntervalDuration">High Intensity Interval (seconds)</label>
+                            <div class="input-group">
+                                <input type="number" id="highIntervalDuration" min="10" max="300" value="60" step="5">
+                                <span id="highDisplay">1:00</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="lowIntervalDuration">Low Intensity Interval (seconds)</label>
+                            <div class="input-group">
+                                <input type="number" id="lowIntervalDuration" min="10" max="300" value="60" step="5">
+                                <span id="lowDisplay">1:00</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="numCycles">Number of Cycles</label>
+                            <div class="input-group">
+                                <input type="number" id="numCycles" min="1" max="50" value="6" step="1">
+                                <span id="cycleDisplay">6</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cooldownDuration">Cool-down Duration (seconds)</label>
+                            <div class="input-group">
+                                <input type="number" id="cooldownDuration" min="10" max="600" value="300" step="10">
+                                <span id="cooldownDisplay">5:00</span>
+                            </div>
+                        </div>
+
+                        <div class="stats-grid">
+                            <div class="stat">
+                                <div class="stat-value" id="totalWorkoutTime">23:00</div>
+                                <div class="stat-label">Total Time</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value" id="totalCycleDuration">12:00</div>
+                                <div class="stat-label">Per Cycle</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Audio Tab -->
+                <div id="audioTab" class="tab-content">
+                    <div class="section">
+                        <h2>Audio Settings</h2>
+
+                        <div class="form-group">
+                            <label for="warmupBPM">Warm-up BPM</label>
+                            <input type="number" id="warmupBPM" min="60" max="180" value="100" step="1">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="highBPM">High Intensity BPM</label>
+                            <input type="number" id="highBPM" min="60" max="180" value="140" step="1">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="lowBPM">Low Intensity BPM</label>
+                            <input type="number" id="lowBPM" min="60" max="180" value="100" step="1">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cooldownBPM">Cool-down BPM</label>
+                            <input type="number" id="cooldownBPM" min="60" max="180" value="80" step="1">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Master Volume</label>
+                            <div class="volume-control">
+                                <input type="range" id="masterVolume" min="0" max="100" value="50">
+                                <span class="volume-value" id="volumeValue">50%</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="enableBeeps" checked>
+                                <span style="margin-left: 5px;">Enable Enhanced Audio</span>
+                            </label>
+                        </div>
+
+                        <div class="settings-note">
+                            💡 Heavy driving beats for high intensity, smooth tones for recovery, and calming sounds for warm-up and cool-down. You can overlay your own music from Deezer or Spotify in the background!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Presets Tab -->
+                <div id="presetsTab" class="tab-content">
+                    <div class="section">
+                        <h2>Quick Presets</h2>
+                        <div class="presets-grid">
+                            <button class="preset-btn" onclick="loadPreset('interval')">
+                                <span class="preset-name">Interval Training</span>
+                                <span class="preset-desc">6 × (1m high / 1m low) with 5m warm-up</span>
+                            </button>
+                            <button class="preset-btn" onclick="loadPreset('endurance')">
+                                <span class="preset-name">Endurance Builder</span>
+                                <span class="preset-desc">10 × (2m high / 3m low) for longer sessions</span>
+                            </button>
+                            <button class="preset-btn" onclick="loadPreset('tabata')">
+                                <span class="preset-name">Tabata Protocol</span>
+                                <span class="preset-desc">16 × (20s high / 10s low) intense workout</span>
+                            </button>
+                            <button class="preset-btn" onclick="loadPreset('steadystate')">
+                                <span class="preset-name">Steady State</span>
+                                <span class="preset-desc">Long warm-up + 20m steady intensity</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="startWorkout()">Start Workout</button>
+                    <button class="btn-secondary" onclick="saveConfiguration()">Save Config</button>
+                </div>
+            </div>
+
+            <!-- Workout View -->
+            <div id="workoutView" class="hidden">
+                <div class="display">
+                    <h3 id="currentPhase">Warm-up</h3>
+                    <div class="timer" id="timer">5:00</div>
+                    <div class="phase-name" id="phaseName">Warm Up</div>
+                    <div class="phase-info" id="phaseInfo">Get ready for your workout</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat">
+                            <div class="stat-value" id="currentCycle">1 / 6</div>
+                            <div class="stat-label">Cycle</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="currentBPM">100</div>
+                            <div class="stat-label">BPM</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" id="pausePlayBtn" onclick="togglePausePlay()">Pause</button>
+                    <button class="btn-secondary" onclick="stopWorkout()">Stop</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Service Worker registration for offline support
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register(
+                URL.createObjectURL(new Blob(
+                    [`
+                        self.addEventListener('install', (event) => {
+                            event.waitUntil(self.skipWaiting());
+                        });
+
+                        self.addEventListener('activate', (event) => {
+                            event.waitUntil(self.clients.claim());
+                        });
+
+                        self.addEventListener('fetch', (event) => {
+                            // Network-first strategy
+                            event.respondWith(
+                                fetch(event.request)
+                                    .catch(() => new Response('Offline'))
+                            );
+                        });
+                    `],
+                    { type: 'application/javascript' }
+                )),
+                { scope: './' }
+            ).catch(err => console.log('SW registration failed:', err));
+        }
+
+        // Audio context for sound generation
+        let audioContext = null;
+        let masterGain = null;
+
+        function initAudioContext() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                masterGain = audioContext.createGain();
+                masterGain.connect(audioContext.destination);
+                updateVolume();
+            }
+        }
+
+        function updateVolume() {
+            if (masterGain) {
+                const volume = parseInt(document.getElementById('masterVolume').value) / 100;
+                masterGain.gain.value = volume;
+                document.getElementById('volumeValue').textContent = document.getElementById('masterVolume').value + '%';
+            }
+        }
+
+        // Formatting helpers
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function updateConfigDisplay() {
+            const warmup = parseInt(document.getElementById('warmupDuration').value);
+            const high = parseInt(document.getElementById('highIntervalDuration').value);
+            const low = parseInt(document.getElementById('lowIntervalDuration').value);
+            const cycles = parseInt(document.getElementById('numCycles').value);
+            const cooldown = parseInt(document.getElementById('cooldownDuration').value);
+
+            document.getElementById('warmupDisplay').textContent = formatTime(warmup);
+            document.getElementById('highDisplay').textContent = formatTime(high);
+            document.getElementById('lowDisplay').textContent = formatTime(low);
+            document.getElementById('cycleDisplay').textContent = cycles;
+            document.getElementById('cooldownDisplay').textContent = formatTime(cooldown);
+
+            const cycleDuration = high + low;
+            const totalDuration = warmup + (cycleDuration * cycles) + cooldown;
+
+            document.getElementById('totalWorkoutTime').textContent = formatTime(totalDuration);
+            document.getElementById('totalCycleDuration').textContent = formatTime(cycleDuration);
+        }
+
+        // Event listeners for config updates
+        document.getElementById('warmupDuration')?.addEventListener('input', updateConfigDisplay);
+        document.getElementById('highIntervalDuration')?.addEventListener('input', updateConfigDisplay);
+        document.getElementById('lowIntervalDuration')?.addEventListener('input', updateConfigDisplay);
+        document.getElementById('numCycles')?.addEventListener('input', updateConfigDisplay);
+        document.getElementById('cooldownDuration')?.addEventListener('input', updateConfigDisplay);
+        document.getElementById('masterVolume')?.addEventListener('input', updateVolume);
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Presets
+        const presets = {
+            interval: {
+                warmup: 300, high: 60, low: 60, cycles: 6, cooldown: 300,
+                warmupBPM: 100, highBPM: 140, lowBPM: 100, cooldownBPM: 80
+            },
+            endurance: {
+                warmup: 300, high: 120, low: 180, cycles: 10, cooldown: 300,
+                warmupBPM: 100, highBPM: 130, lowBPM: 95, cooldownBPM: 80
+            },
+            tabata: {
+                warmup: 300, high: 20, low: 10, cycles: 16, cooldown: 300,
+                warmupBPM: 100, highBPM: 150, lowBPM: 80, cooldownBPM: 70
+            },
+            steadystate: {
+                warmup: 600, high: 1200, low: 0, cycles: 1, cooldown: 300,
+                warmupBPM: 100, highBPM: 120, lowBPM: 100, cooldownBPM: 80
+            }
+        };
+
+        function loadPreset(presetName) {
+            const preset = presets[presetName];
+            document.getElementById('warmupDuration').value = preset.warmup;
+            document.getElementById('highIntervalDuration').value = preset.high;
+            document.getElementById('lowIntervalDuration').value = preset.low;
+            document.getElementById('numCycles').value = preset.cycles;
+            document.getElementById('cooldownDuration').value = preset.cooldown;
+            document.getElementById('warmupBPM').value = preset.warmupBPM;
+            document.getElementById('highBPM').value = preset.highBPM;
+            document.getElementById('lowBPM').value = preset.lowBPM;
+            document.getElementById('cooldownBPM').value = preset.cooldownBPM;
+            updateConfigDisplay();
+        }
+
+        // Save/Load configuration
+        function saveConfiguration() {
+            const config = {
+                warmupDuration: document.getElementById('warmupDuration').value,
+                highIntervalDuration: document.getElementById('highIntervalDuration').value,
+                lowIntervalDuration: document.getElementById('lowIntervalDuration').value,
+                numCycles: document.getElementById('numCycles').value,
+                cooldownDuration: document.getElementById('cooldownDuration').value,
+                warmupBPM: document.getElementById('warmupBPM').value,
+                highBPM: document.getElementById('highBPM').value,
+                lowBPM: document.getElementById('lowBPM').value,
+                cooldownBPM: document.getElementById('cooldownBPM').value,
+                masterVolume: document.getElementById('masterVolume').value
+            };
+            localStorage.setItem('spinningCoachConfig', JSON.stringify(config));
+            alert('Configuration saved!');
+        }
+
+        function loadConfiguration() {
+            const saved = localStorage.getItem('spinningCoachConfig');
+            if (saved) {
+                const config = JSON.parse(saved);
+                document.getElementById('warmupDuration').value = config.warmupDuration;
+                document.getElementById('highIntervalDuration').value = config.highIntervalDuration;
+                document.getElementById('lowIntervalDuration').value = config.lowIntervalDuration;
+                document.getElementById('numCycles').value = config.numCycles;
+                document.getElementById('cooldownDuration').value = config.cooldownDuration;
+                document.getElementById('warmupBPM').value = config.warmupBPM;
+                document.getElementById('highBPM').value = config.highBPM;
+                document.getElementById('lowBPM').value = config.lowBPM;
+                document.getElementById('cooldownBPM').value = config.cooldownBPM;
+                document.getElementById('masterVolume').value = config.masterVolume;
+                updateConfigDisplay();
+                updateVolume();
+            }
+        }
+
+        // ==== ENHANCED SOUND ENGINE ====
+        function enhancedBeat(phase) {
+            if (!document.getElementById('enableBeeps').checked) return;
+            
+            initAudioContext();
+            const now = audioContext.currentTime;
+            const beatDuration = 0.15;
+
+            let voices = [];
+            let outputGain = audioContext.createGain();
+            outputGain.connect(masterGain);
+
+            if (phase.type === 'high') {
+                // Layer 1: Deep sub-bass (the foundation)
+                let oscSubBass = audioContext.createOscillator();
+                let gainSubBass = audioContext.createGain();
+                oscSubBass.type = 'sine';
+                oscSubBass.frequency.setValueAtTime(120, now);  // Start frequency
+                oscSubBass.frequency.exponentialRampToValueAtTime(25, now + beatDuration * 0.8);  // End frequency
+                gainSubBass.gain.setValueAtTime(0.7, now);  // Starting volume
+                gainSubBass.gain.linearRampToValueAtTime(0.001, now + beatDuration);  // Fade to silent
+                oscSubBass.connect(gainSubBass);
+                gainSubBass.connect(outputGain);
+                voices.push(oscSubBass);
+
+                // Layer 2: Mid bass (adds richness)
+                let oscMidBass = audioContext.createOscillator();
+                let gainMidBass = audioContext.createGain();
+                oscMidBass.type = 'sawtooth';  // Brighter waveform for mid frequencies
+                oscMidBass.frequency.setValueAtTime(180, now);  // Higher start frequency
+                oscMidBass.frequency.exponentialRampToValueAtTime(40, now + beatDuration * 0.8);  // Lower end frequency
+                gainMidBass.gain.setValueAtTime(0.15, now);  // Lower volume (so it doesn't overpower)
+                gainMidBass.gain.linearRampToValueAtTime(0.001, now + beatDuration);  // Fade to silent
+                oscMidBass.connect(gainMidBass);
+                gainMidBass.connect(outputGain);
+                voices.push(oscMidBass);
+
+                // Layer 3: High-mid click (the punch/attack)
+                let oscClick = audioContext.createOscillator();
+                let gainClick = audioContext.createGain();
+                oscClick.type = 'triangle';  // Sharp waveform
+                oscClick.frequency.setValueAtTime(100, now);  // High frequency for punch
+                gainClick.gain.setValueAtTime(0.3, now);
+                gainClick.gain.linearRampToValueAtTime(0.001, now + beatDuration * 0.4);  // Decay quickly
+                oscClick.connect(gainClick);
+                gainClick.connect(outputGain);
+                voices.push(oscClick);
+
+                // Layer 4: Optional - Harmonic resonance (adds depth)
+                let oscHarmonic = audioContext.createOscillator();
+                let gainHarmonic = audioContext.createGain();
+                oscHarmonic.type = 'sine';
+                // This oscillator stays at a fixed higher frequency (harmonic overtone)
+                oscHarmonic.frequency.value = 85;  // A harmonic of the sub-bass
+                gainHarmonic.gain.setValueAtTime(0.15, now);  // Subtle
+                gainHarmonic.gain.linearRampToValueAtTime(0.001, now + beatDuration * 0.9);
+                oscHarmonic.connect(gainHarmonic);
+                gainHarmonic.connect(outputGain);
+                voices.push(oscHarmonic);
+            }
+            else if (phase.type === 'low') {
+                // Mellow, smooth tone for recovery
+                let oscTone = audioContext.createOscillator();
+                let gainTone = audioContext.createGain();
+                oscTone.type = 'rectangle';
+                oscTone.frequency.value = 880;
+                oscTone.frequency.exponentialRampToValueAtTime(10, now + beatDuration * 0.5);  // Lower end frequency
+                oscTone.frequency.exponentialRampToValueAtTime(220, now + beatDuration * 0.5 + beatDuration * 0.5);  // Lower end frequency
+                gainTone.gain.setValueAtTime(0.2, now);
+                gainTone.gain.linearRampToValueAtTime(0.001, now + beatDuration * 3);
+                oscTone.connect(gainTone);
+                gainTone.connect(outputGain);
+                voices.push(oscTone);
+            }
+            else if (phase.type === 'warmup') {
+                // Gentle bell-like sound
+                let oscBell = audioContext.createOscillator();
+                let gainBell = audioContext.createGain();
+                oscBell.type = 'rectangle';
+                oscBell.frequency.value = 220;
+                oscBell.frequency.exponentialRampToValueAtTime(110, now + beatDuration * 0.5);  // Lower end frequency
+                oscBell.frequency.exponentialRampToValueAtTime(440, now + beatDuration * 0.5 + beatDuration * 0.5);  // Lower end frequency
+                gainBell.gain.setValueAtTime(0.1, now);
+                gainBell.gain.linearRampToValueAtTime(0.001, now + beatDuration * 2.5);
+                oscBell.connect(gainBell);
+                gainBell.connect(outputGain);
+                voices.push(oscBell);
+            }
+            else if (phase.type === 'cooldown') {
+                // Soft, calming ambient pad
+                let oscPad = audioContext.createOscillator();
+                let gainPad = audioContext.createGain();
+                oscPad.type = 'triangle';
+                oscPad.frequency.value = 440;
+                oscPad.frequency.exponentialRampToValueAtTime(10, now + beatDuration * 0.5);  // Lower end frequency
+                oscPad.frequency.exponentialRampToValueAtTime(220, now + beatDuration * 0.5 + beatDuration * 0.5);  // Lower end frequency
+                gainPad.gain.setValueAtTime(0.2, now);
+                gainPad.gain.linearRampToValueAtTime(0.001, now + beatDuration * 3);
+                oscPad.connect(gainPad);
+                gainPad.connect(outputGain);
+                voices.push(oscPad);
+            }
+
+            voices.forEach(osc => {
+                osc.start(now);
+                osc.stop(now + beatDuration);
+            });
+        }
+
+        function playTransitionBeep() {
+            if (document.getElementById('enableBeeps').checked) {
+                initAudioContext();
+                const now = audioContext.currentTime;
+                const osc = audioContext.createOscillator();
+                const envelope = audioContext.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.value = 1200;
+                osc.connect(envelope);
+                envelope.connect(masterGain);
+
+                envelope.gain.setValueAtTime(0.3, now);
+                envelope.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+
+                osc.start(now);
+                osc.stop(now + 0.2);
+            }
+        }
+
+        // Workout control
+        let workoutState = {
+            isRunning: false,
+            isPaused: false,
+            currentPhase: 0,
+            currentCycle: 0,
+            timeRemaining: 0,
+            totalTime: 0,
+            phases: []
+        };
+
+        let lastBeatTime = 0;
+
+        function buildWorkoutPhases() {
+            const phases = [];
+            const warmupDuration = parseInt(document.getElementById('warmupDuration').value);
+            const highDuration = parseInt(document.getElementById('highIntervalDuration').value);
+            const lowDuration = parseInt(document.getElementById('lowIntervalDuration').value);
+            const numCycles = parseInt(document.getElementById('numCycles').value);
+            const cooldownDuration = parseInt(document.getElementById('cooldownDuration').value);
+
+            const warmupBPM = parseInt(document.getElementById('warmupBPM').value);
+            const highBPM = parseInt(document.getElementById('highBPM').value);
+            const lowBPM = parseInt(document.getElementById('lowBPM').value);
+            const cooldownBPM = parseInt(document.getElementById('cooldownBPM').value);
+
+            phases.push({ name: 'Warm-up', duration: warmupDuration, type: 'warmup', bpm: warmupBPM });
+
+            for (let i = 0; i < numCycles; i++) {
+                phases.push({ name: `High Intensity (${i + 1}/${numCycles})`, duration: highDuration, type: 'high', bpm: highBPM, cycle: i + 1, totalCycles: numCycles });
+                if (lowDuration > 0) {
+                    phases.push({ name: `Low Intensity (${i + 1}/${numCycles})`, duration: lowDuration, type: 'low', bpm: lowBPM, cycle: i + 1, totalCycles: numCycles });
+                }
+            }
+
+            phases.push({ name: 'Cool-down', duration: cooldownDuration, type: 'cooldown', bpm: cooldownBPM });
+
+            return phases;
+        }
+
+        function startWorkout() {
+            initAudioContext();
+            workoutState.phases = buildWorkoutPhases();
+            workoutState.currentPhase = 0;
+            workoutState.isRunning = true;
+            workoutState.isPaused = false;
+            workoutState.timeRemaining = workoutState.phases[0].duration;
+            workoutState.totalTime = workoutState.phases.reduce((sum, p) => sum + p.duration, 0);
+
+            document.getElementById('configView').classList.add('hidden');
+            document.getElementById('workoutView').classList.remove('hidden');
+
+            lastBeatTime = audioContext.currentTime;
+            updateWorkoutDisplay();
+            runWorkoutTick();
+        }
+
+        function updateWorkoutDisplay() {
+            const phase = workoutState.phases[workoutState.currentPhase];
+            if (!phase) return;
+
+            document.getElementById('currentPhase').textContent = phase.type.charAt(0).toUpperCase() + phase.type.slice(1);
+            document.getElementById('phaseName').textContent = phase.name;
+            document.getElementById('timer').textContent = formatTime(Math.ceil(workoutState.timeRemaining));
+            document.getElementById('currentBPM').textContent = phase.bpm;
+
+            if (phase.cycle) {
+                document.getElementById('currentCycle').textContent = `${phase.cycle} / ${phase.totalCycles}`;
+            }
+
+            const totalTime = workoutState.totalTime;
+            const elapsed = totalTime - workoutState.phases.slice(workoutState.currentPhase).reduce((sum, p) => sum + p.duration, 0);
+            const progress = (elapsed / totalTime) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            let phaseInfo = '';
+            if (phase.type === 'warmup') {
+                phaseInfo = 'Get ready for your workout';
+            } else if (phase.type === 'high') {
+                phaseInfo = 'Push hard! Heavy driving beats!';
+            } else if (phase.type === 'low') {
+                phaseInfo = 'Recovery pace, catch your breath';
+            } else if (phase.type === 'cooldown') {
+                phaseInfo = 'Wind down and recover';
+            }
+            document.getElementById('phaseInfo').textContent = phaseInfo;
+        }
+
+        function runWorkoutTick() {
+            if (!workoutState.isRunning) return;
+
+            const phase = workoutState.phases[workoutState.currentPhase];
+            if (!phase) {
+                endWorkout();
+                return;
+            }
+
+            if (!workoutState.isPaused) {
+                // Generate enhanced beat synchronized with BPM
+                const beatInterval = 60 / phase.bpm;
+                if (audioContext && audioContext.currentTime - lastBeatTime >= beatInterval) {
+                    enhancedBeat(phase);
+                    lastBeatTime = audioContext.currentTime;
+                }
+
+                workoutState.timeRemaining -= 0.05;
+
+                if (workoutState.timeRemaining <= 0) {
+                    if (workoutState.currentPhase < workoutState.phases.length - 1) {
+                        playTransitionBeep();
+                        workoutState.currentPhase++;
+                        workoutState.timeRemaining = workoutState.phases[workoutState.currentPhase].duration;
+                    } else {
+                        endWorkout();
+                        return;
+                    }
+                }
+            }
+
+            updateWorkoutDisplay();
+            setTimeout(runWorkoutTick, 50);
+        }
+
+        function togglePausePlay() {
+            workoutState.isPaused = !workoutState.isPaused;
+            document.getElementById('pausePlayBtn').textContent = workoutState.isPaused ? 'Resume' : 'Pause';
+        }
+
+        function stopWorkout() {
+            workoutState.isRunning = false;
+            document.getElementById('configView').classList.remove('hidden');
+            document.getElementById('workoutView').classList.add('hidden');
+        }
+
+        function endWorkout() {
+            workoutState.isRunning = false;
+            playTransitionBeep();
+            playTransitionBeep();
+            alert('Workout completed! Great job! 🎉');
+            stopWorkout();
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            loadConfiguration();
+            updateConfigDisplay();
+
+            // Update all time displays on input
+            document.querySelectorAll('input[type="number"]').forEach(input => {
+                input.addEventListener('change', updateConfigDisplay);
+            });
+        });
+
+        // Prevent accidental page close during workout
+        window.addEventListener('beforeunload', (e) => {
+            if (workoutState.isRunning) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+    </script>
+</body>
+</html>
